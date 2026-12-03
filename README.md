@@ -54,25 +54,90 @@ tech-digest は `git pull` を行いません。いつ反映するかは利用�
 
 ### 呼び出し方
 
+例は macOS で、ユーザー名が `you`、リポジトリを `~/tech-digest` に clone した場合です。
+
 ```bash
 claude -p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で you@example.com 宛てに送って" \
   --allowedTools \
     'Skill(tech-digest)' \
-    'Bash(node "/home/you/.claude/skills/tech-digest/run.mjs" fetch)' \
-    'Bash(node "/home/you/.claude/skills/tech-digest/run.mjs" render)' \
+    'Bash(node "/Users/you/.claude/skills/tech-digest/run.mjs" fetch)' \
+    'Bash(node "/Users/you/.claude/skills/tech-digest/run.mjs" render)' \
     'Read' \
-    'Edit(//home/you/tech-digest/out/**)' \
+    'Edit(//Users/you/tech-digest/out/**)' \
     'mcp__claude_ai_Gmail__send_message'
 ```
 
 - 宛先のアドレスはプロンプトに書きます。「自分宛て」だけでは宛先を決められないことがあります。
 - `--allowedTools` では、スキルの起動、決まった 2 つのコマンド、`out/` への書き込み、Gmail の送信ツールだけを許可します。ヘッドレス実行では確認を求められないので、許可していない操作は失敗します。
 - `Bash(node:*)` のような広い許可は使わないでください。候補のタイトルは誰でも投稿できるサイトから来るため、タイトルに仕込まれた指示で任意のコマンドが動く余地を残さないためです。
-- パスは実行 PC に合わせて書き換えます。Windows では Claude が PowerShell のツールで `node` を実行することがあるので、同じ内容の `PowerShell(node "C:\Users\you\.claude\skills\tech-digest\run.mjs" fetch)` も加えます（render も同様）。
+- パスは実行 PC に合わせて書き換えます（Linux では `/home/you`）。Windows では Claude が PowerShell のツールで `node` を実行することがあるので、同じ内容の `PowerShell(node "C:\Users\you\.claude\skills\tech-digest\run.mjs" fetch)` も加えます（render も同様）。
 - 許可の書き方は Claude Code のバージョンで変わることがあります。初回は手で実行し、許可されずに失敗した操作がないかを出力で確かめてください。
 - Gmail のツール名は実行 PC の Claude Code で `/mcp` を開いて確かめてください。
 
-### cron（macOS・Linux）
+### launchd（macOS）
+
+macOS では cron ではなく launchd の LaunchAgent で動かします。理由は次の 2 つです。
+
+- cron は、Mac がスリープしていた時刻の実行を飛ばします。launchd はスリープ中に過ぎた実行を次に起きたときに行います。
+- Claude Code は macOS ではログイン情報をキーチェーンに保存します。cron から起動するとキーチェーンを読めず、ログインしていない扱いになることがあります。LaunchAgent はログイン中のユーザーのセッションで動きます。
+
+LaunchAgent はユーザーがログインしている間だけ動きます。また、リポジトリは「書類」「デスクトップ」「ダウンロード」の外に置いてください。この 3 つのフォルダはバックグラウンドで動く処理から読めないことがあります。
+
+1. `~/Library/LaunchAgents/local.tech-digest.plist` を次の内容で作ります。毎朝 7 時に実行する例です。`which claude node` で `claude` と `node`（22.18 以上）の場所を確かめ、`ProgramArguments` の最初の行と `PATH` に入れてください。Homebrew の Node.js は、Apple シリコンの Mac では `/opt/homebrew/bin` にあります。
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+   <plist version="1.0">
+   <dict>
+     <key>Label</key>
+     <string>local.tech-digest</string>
+     <key>WorkingDirectory</key>
+     <string>/Users/you/tech-digest</string>
+     <key>EnvironmentVariables</key>
+     <dict>
+       <key>PATH</key>
+       <string>/Users/you/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+     </dict>
+     <key>ProgramArguments</key>
+     <array>
+       <string>/Users/you/.local/bin/claude</string>
+       <string>-p</string>
+       <string>tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で you@example.com 宛てに送って</string>
+       <string>--allowedTools</string>
+       <string>Skill(tech-digest)</string>
+       <string>Bash(node "/Users/you/.claude/skills/tech-digest/run.mjs" fetch)</string>
+       <string>Bash(node "/Users/you/.claude/skills/tech-digest/run.mjs" render)</string>
+       <string>Read</string>
+       <string>Edit(//Users/you/tech-digest/out/**)</string>
+       <string>mcp__claude_ai_Gmail__send_message</string>
+     </array>
+     <key>StartCalendarInterval</key>
+     <dict>
+       <key>Hour</key>
+       <integer>7</integer>
+       <key>Minute</key>
+       <integer>0</integer>
+     </dict>
+     <key>StandardOutPath</key>
+     <string>/Users/you/tech-digest-launchd.log</string>
+     <key>StandardErrorPath</key>
+     <string>/Users/you/tech-digest-launchd.log</string>
+   </dict>
+   </plist>
+   ```
+
+2. 書式を確かめてから登録し、すぐに 1 回動かします。
+
+   ```bash
+   plutil -lint ~/Library/LaunchAgents/local.tech-digest.plist
+   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.tech-digest.plist
+   launchctl kickstart gui/$(id -u)/local.tech-digest
+   ```
+
+失敗したときの手がかりは `~/tech-digest-launchd.log` に残ります。plist を直したら、`launchctl bootout gui/$(id -u)/local.tech-digest` で登録を外してから登録し直します。
+
+### cron（Linux）
 
 cron は最小限の PATH（`/usr/bin:/bin`）で動くので、`claude` と `node`（22.18 以上）の場所を PATH に入れるか、絶対パスで書きます。nvm や fnm で Node.js を入れた場合は特に注意してください。毎朝 7 時に実行する例です。
 
