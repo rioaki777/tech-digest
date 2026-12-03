@@ -22,7 +22,7 @@
 実行する PC で次のようにします。
 
 ```bash
-git clone <このリポジトリの URL> tech-digest
+git clone https://github.com/rioaki777/tech-digest.git
 cd tech-digest
 ./install.sh          # macOS・Linux
 ```
