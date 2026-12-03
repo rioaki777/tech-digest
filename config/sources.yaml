@@ -1,0 +1,521 @@
+# tech-digest の情報源の一覧
+#
+# 項目:
+#   id             一意な識別子
+#   name           メール本文に出す表示名
+#   type           feed（RSS/Atom/RDF）| zenn_api | qiita_api | devto_api
+#   url            フィードか API の URL
+#   category       official | aggregator_jp | company_jp | community_en | blog_en
+#   always_include true なら新着を必ず載せる（省略時 false）
+#   include_title  タイトルがこの正規表現に一致する記事だけ残す（大文字小文字を区別しない）
+#   exclude_title  タイトルがこの正規表現に一致する記事を捨てる
+#   freshness      published（公開日時で判定。省略時）| first_seen（初めて見た日時で判定）
+#   stale_days     最新の記事がこの日数より古ければ「更新が止まっている可能性」として知らせる（省略時 30）
+#   enabled        false で一時的に無効にする
+#
+# 人気度の下限や人気順で取る情報源には freshness: first_seen を付ける。
+# 記事は公開から数日かけて人気度が上がるため、公開日時で判定すると取りこぼす。
+
+# ===== 公式・一次情報 =====
+
+# Claude Code のリリース
+- id: claude-code-releases
+  name: Claude Code releases
+  type: feed
+  url: https://github.com/anthropics/claude-code/releases.atom
+  category: official
+  always_include: true
+
+# Claude ブログ（claude.com）
+- id: claude-blog
+  name: Claude ブログ
+  type: feed
+  url: https://claude.com/blog/rss.xml
+  category: official
+  always_include: true
+
+# Anthropic News（公式の RSS がないため第三者が生成している非公式フィード）
+- id: anthropic-news
+  name: Anthropic News
+  type: feed
+  url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml
+  category: official
+  always_include: true
+  stale_days: 45
+
+# Anthropic Engineering（同上の非公式フィード）
+- id: anthropic-engineering
+  name: Anthropic Engineering
+  type: feed
+  url: https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml
+  category: official
+  always_include: true
+  stale_days: 60
+
+# Claude Agent SDK（TypeScript）のリリース
+- id: claude-agent-sdk-ts-releases
+  name: Claude Agent SDK (TS) releases
+  type: feed
+  url: https://github.com/anthropics/claude-agent-sdk-typescript/releases.atom
+  category: official
+
+# OpenAI News
+- id: openai-news
+  name: OpenAI News
+  type: feed
+  url: https://openai.com/news/rss.xml
+  category: official
+
+# OpenAI Codex のリリース（alpha は除く）
+- id: openai-codex-releases
+  name: OpenAI Codex releases
+  type: feed
+  url: https://github.com/openai/codex/releases.atom
+  category: official
+  exclude_title: alpha
+
+# GitHub Changelog
+- id: github-changelog
+  name: GitHub Changelog
+  type: feed
+  url: https://github.blog/changelog/feed/
+  category: official
+
+# GitHub Blog
+- id: github-blog
+  name: GitHub Blog
+  type: feed
+  url: https://github.blog/feed/
+  category: official
+
+# Google Developers Blog（各記事に公開日時がない）
+- id: google-developers-blog
+  name: Google Developers Blog
+  type: feed
+  url: https://developers.googleblog.com/rss/
+  category: official
+
+# Ruby on Rails 公式ブログ（This Week in Rails を含む）
+- id: rails-blog
+  name: Rails ブログ
+  type: feed
+  url: https://rubyonrails.org/feed.xml
+  category: official
+
+# Ruby 公式ニュース（英語版のほうが早い）
+- id: ruby-news
+  name: Ruby News
+  type: feed
+  url: https://www.ruby-lang.org/en/feeds/news.rss
+  category: official
+  stale_days: 90
+
+# TypeScript 公式ブログ（リリースのときだけ更新）
+- id: typescript-blog
+  name: TypeScript ブログ
+  type: feed
+  url: https://devblogs.microsoft.com/typescript/feed/
+  category: official
+  stale_days: 180
+
+# Node.js ブログ
+- id: nodejs-blog
+  name: Node.js ブログ
+  type: feed
+  url: https://nodejs.org/en/feed/blog.xml
+  category: official
+
+# React 公式ブログ（更新はまれ）
+- id: react-blog
+  name: React ブログ
+  type: feed
+  url: https://react.dev/rss.xml
+  category: official
+  stale_days: 180
+
+# Next.js ブログ
+- id: nextjs-blog
+  name: Next.js ブログ
+  type: feed
+  url: https://nextjs.org/feed.xml
+  category: official
+  stale_days: 180
+
+# ===== 国内の集約サイト =====
+
+# はてなブックマーク テクノロジー人気エントリー
+- id: hatena-hotentry-it
+  name: はてブ
+  type: feed
+  url: https://b.hatena.ne.jp/hotentry/it.rss
+  category: aggregator_jp
+  freshness: first_seen
+
+# はてなブックマーク 検索「Claude Code」（20 users 以上）
+- id: hatena-search-claude-code
+  name: はてブ
+  type: feed
+  url: https://b.hatena.ne.jp/q/Claude%20Code?mode=rss&sort=recent&users=20
+  category: aggregator_jp
+  freshness: first_seen
+
+# はてなブックマーク 検索「Rails」（5 users 以上）
+- id: hatena-search-rails
+  name: はてブ
+  type: feed
+  url: https://b.hatena.ne.jp/q/Rails?mode=rss&sort=recent&users=5
+  category: aggregator_jp
+  freshness: first_seen
+
+# はてなブックマーク 検索「TypeScript」（20 users 以上）
+- id: hatena-search-typescript
+  name: はてブ
+  type: feed
+  url: https://b.hatena.ne.jp/q/TypeScript?mode=rss&sort=recent&users=20
+  category: aggregator_jp
+  freshness: first_seen
+
+# Zenn トレンド
+- id: zenn-trend
+  name: Zenn
+  type: feed
+  url: https://zenn.dev/feed
+  category: aggregator_jp
+
+# Zenn claudecode トピック（人気順。非公式 API）
+- id: zenn-api-claudecode
+  name: Zenn
+  type: zenn_api
+  url: https://zenn.dev/api/articles?topicname=claudecode&order=daily
+  category: aggregator_jp
+  freshness: first_seen
+
+# Zenn rails トピック（件数が少ないのでフィードで足りる）
+- id: zenn-rails
+  name: Zenn
+  type: feed
+  url: https://zenn.dev/topics/rails/feed
+  category: aggregator_jp
+
+# Zenn typescript トピック（人気順。非公式 API）
+- id: zenn-api-typescript
+  name: Zenn
+  type: zenn_api
+  url: https://zenn.dev/api/articles?topicname=typescript&order=daily
+  category: aggregator_jp
+  freshness: first_seen
+
+# Qiita 人気の記事
+- id: qiita-popular
+  name: Qiita
+  type: feed
+  url: https://qiita.com/popular-items/feed
+  category: aggregator_jp
+
+# Qiita ClaudeCode タグ（ストック 6 以上）
+- id: qiita-api-claudecode
+  name: Qiita
+  type: qiita_api
+  url: https://qiita.com/api/v2/items?query=tag%3AClaudeCode+stocks%3A%3E5&per_page=20
+  category: aggregator_jp
+  freshness: first_seen
+
+# Qiita Rails タグ（ストック 4 以上）
+- id: qiita-api-rails
+  name: Qiita
+  type: qiita_api
+  url: https://qiita.com/api/v2/items?query=tag%3ARails+stocks%3A%3E3&per_page=20
+  category: aggregator_jp
+  freshness: first_seen
+
+# Qiita TypeScript タグ（ストック 11 以上）
+- id: qiita-api-typescript
+  name: Qiita
+  type: qiita_api
+  url: https://qiita.com/api/v2/items?query=tag%3ATypeScript+stocks%3A%3E10&per_page=20
+  category: aggregator_jp
+  freshness: first_seen
+
+# Publickey
+- id: publickey
+  name: Publickey
+  type: feed
+  url: https://www.publickey1.jp/atom.xml
+  category: aggregator_jp
+
+# ===== 国内の企業テックブログ =====
+
+# SmartHR Tech Blog
+- id: smarthr
+  name: SmartHR Tech Blog
+  type: feed
+  url: https://tech.smarthr.jp/feed
+  category: company_jp
+
+# freee Developers Hub
+- id: freee
+  name: freee Developers Hub
+  type: feed
+  url: https://developers.freee.co.jp/feed
+  category: company_jp
+
+# マネーフォワード Developers Blog
+- id: moneyforward
+  name: マネーフォワード
+  type: feed
+  url: https://moneyforward-dev.jp/feed
+  category: company_jp
+
+# STORES Product Blog
+- id: stores
+  name: STORES Product Blog
+  type: feed
+  url: https://product.st.inc/feed
+  category: company_jp
+
+# ANDPAD Tech Blog
+- id: andpad
+  name: ANDPAD Tech Blog
+  type: feed
+  url: https://tech.andpad.co.jp/feed
+  category: company_jp
+
+# タイミー Product Team Blog
+- id: timee
+  name: タイミー
+  type: feed
+  url: https://tech.timee.co.jp/feed
+  category: company_jp
+
+# Findy Tech Blog
+- id: findy
+  name: Findy Tech Blog
+  type: feed
+  url: https://tech.findy.co.jp/feed
+  category: company_jp
+
+# ESM アジャイル事業部ブログ
+- id: esm
+  name: ESM アジャイル事業部
+  type: feed
+  url: https://blog.agile.esm.co.jp/feed
+  category: company_jp
+
+# クックパッド 開発者ブログ（更新が止まりがち）
+- id: cookpad
+  name: クックパッド
+  type: feed
+  url: https://techlife.cookpad.com/feed
+  category: company_jp
+  stale_days: 180
+
+# ペパボ テックブログ
+- id: pepabo
+  name: ペパボ
+  type: feed
+  url: https://tech.pepabo.com/feed.rss
+  category: company_jp
+  stale_days: 90
+
+# メルカリ Engineering
+- id: mercari
+  name: メルカリ Engineering
+  type: feed
+  url: https://engineering.mercari.com/blog/feed.xml
+  category: company_jp
+
+# サイボウズ Inside Out
+- id: cybozu
+  name: サイボウズ Inside Out
+  type: feed
+  url: https://blog.cybozu.io/feed
+  category: company_jp
+
+# LINEヤフー Tech Blog
+- id: lycorp
+  name: LINEヤフー Tech Blog
+  type: feed
+  url: https://techblog.lycorp.co.jp/ja/feed/index.xml
+  category: company_jp
+
+# DeNA Engineering
+- id: dena
+  name: DeNA Engineering
+  type: feed
+  url: https://engineering.dena.com/blog/index.xml
+  category: company_jp
+
+# CyberAgent Developers Blog
+- id: cyberagent
+  name: CyberAgent Developers Blog
+  type: feed
+  url: https://developers.cyberagent.co.jp/blog/feed/
+  category: company_jp
+
+# LayerX エンジニアブログ
+- id: layerx
+  name: LayerX
+  type: feed
+  url: https://tech.layerx.co.jp/feed
+  category: company_jp
+
+# ZOZO TECH BLOG
+- id: zozo
+  name: ZOZO TECH BLOG
+  type: feed
+  url: https://techblog.zozo.com/feed
+  category: company_jp
+
+# はてな Developer Blog
+- id: hatena-developer
+  name: はてな Developer Blog
+  type: feed
+  url: https://developer.hatenastaff.com/feed
+  category: company_jp
+
+# クラスメソッド DevelopersIO（量が多く AWS の記事が大半なので、タイトルで絞る）
+- id: developersio
+  name: DevelopersIO
+  type: feed
+  url: https://dev.classmethod.jp/feed/
+  category: company_jp
+  include_title: 'Claude|Anthropic|AI|LLM|MCP|TypeScript|Rails|React|Next\.js|エージェント'
+
+# ===== 海外の集約サイト・コミュニティ =====
+
+# Hacker News フロントページ（100 points 以上）
+- id: hn-frontpage
+  name: HN
+  type: feed
+  url: https://hnrss.org/frontpage?points=100
+  category: community_en
+  freshness: first_seen
+
+# Hacker News 検索（Claude Code / Anthropic / LLM、50 points 以上）
+- id: hn-search-ai
+  name: HN
+  type: feed
+  url: https://hnrss.org/newest?q=Claude+Code+OR+Anthropic+OR+LLM&points=50
+  category: community_en
+  freshness: first_seen
+
+# Lobsters ai / vibecoding タグ
+- id: lobsters-ai
+  name: Lobsters
+  type: feed
+  url: https://lobste.rs/t/ai,vibecoding.rss
+  category: community_en
+
+# Lobsters ruby / javascript / web タグ
+- id: lobsters-web
+  name: Lobsters
+  type: feed
+  url: https://lobste.rs/t/ruby,javascript,web.rss
+  category: community_en
+
+# dev.to claudecode タグ（人気順）
+- id: devto-api-claudecode
+  name: dev.to
+  type: devto_api
+  url: https://dev.to/api/articles?tag=claudecode&top=1
+  category: community_en
+  freshness: first_seen
+
+# dev.to rails タグ
+- id: devto-rails
+  name: dev.to
+  type: feed
+  url: https://dev.to/feed/tag/rails
+  category: community_en
+
+# RubyFlow
+- id: rubyflow
+  name: RubyFlow
+  type: feed
+  url: https://rubyflow.com/rss
+  category: community_en
+
+# ===== 海外の個人ブログ・ニュースレター =====
+
+# Simon Willison（全投稿）
+- id: simon-willison
+  name: Simon Willison
+  type: feed
+  url: https://simonwillison.net/atom/everything/
+  category: blog_en
+
+# Latent Space
+- id: latent-space
+  name: Latent Space
+  type: feed
+  url: https://www.latent.space/feed
+  category: blog_en
+
+# The Pragmatic Engineer
+- id: pragmatic-engineer
+  name: The Pragmatic Engineer
+  type: feed
+  url: https://newsletter.pragmaticengineer.com/feed
+  category: blog_en
+
+# Armin Ronacher
+- id: armin-ronacher
+  name: Armin Ronacher
+  type: feed
+  url: https://lucumr.pocoo.org/feed.atom
+  category: blog_en
+  stale_days: 90
+
+# Martin Fowler
+- id: martin-fowler
+  name: Martin Fowler
+  type: feed
+  url: https://martinfowler.com/feed.atom
+  category: blog_en
+
+# Evil Martians
+- id: evil-martians
+  name: Evil Martians
+  type: feed
+  url: https://evilmartians.com/chronicles.atom
+  category: blog_en
+
+# Rails at Scale（Shopify）
+- id: rails-at-scale
+  name: Rails at Scale
+  type: feed
+  url: https://railsatscale.com/feed.xml
+  category: blog_en
+  stale_days: 180
+
+# JavaScript Weekly（週刊）
+- id: javascript-weekly
+  name: JavaScript Weekly
+  type: feed
+  url: https://cprss.s3.amazonaws.com/javascriptweekly.com.xml
+  category: blog_en
+  stale_days: 14
+
+# Ruby Weekly（週刊）
+- id: ruby-weekly
+  name: Ruby Weekly
+  type: feed
+  url: https://cprss.s3.amazonaws.com/rubyweekly.com.xml
+  category: blog_en
+  stale_days: 14
+
+# Node Weekly（週刊）
+- id: node-weekly
+  name: Node Weekly
+  type: feed
+  url: https://cprss.s3.amazonaws.com/nodeweekly.com.xml
+  category: blog_en
+  stale_days: 14
+
+# React Status（週刊）
+- id: react-status
+  name: React Status
+  type: feed
+  url: https://cprss.s3.amazonaws.com/react.statuscode.com.xml
+  category: blog_en
+  stale_days: 14
