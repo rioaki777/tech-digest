@@ -1,0 +1,115 @@
+# tech-digest
+
+国内外の技術ブログ、企業のテックブログ、集約サイトから新着記事を集め、関心に合う約 30 件のタイトルとリンクを、メールの件名と本文にまとめる Claude Code のスキルです。重点を置く話題は Claude Code を中心とした AI を使った開発と、Rails・TypeScript などの Web 技術です。
+
+毎朝決まった時刻に Claude Code をヘッドレスで起動し、このスキルで件名と本文を作ります。メールは同じ実行の中で Gmail のツールが送ります。メールの送信はスキルに含みません。
+
+## しくみ
+
+1. `fetch`（スクリプト）が `config/sources.yaml` の全情報源（約 65 か所）を取得し、候補一覧を作る
+2. Claude が `skill/tech-digest/interests.md` の基準で候補のタイトルを読み、約 30 件を選んで `selection.json` に書く
+3. `render`（スクリプト）が件名・HTML 本文・テキスト本文を書き出す
+
+前日までに載せた記事は再び載りません。取得に失敗した情報源と、更新が止まっている可能性のある情報源は、本文の末尾に出ます。
+
+## 必要なもの
+
+- Node.js 22.18 以上（`.ts` を Node.js で直接実行します）
+- Claude Code（claude.ai のアカウントでログインしたもの。Gmail のツールを使うため）
+
+## インストール
+
+実行する PC で次のようにします。
+
+```bash
+git clone <このリポジトリの URL> tech-digest
+cd tech-digest
+./install.sh          # macOS・Linux
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1   # Windows
+```
+
+インストールスクリプトは依存パッケージを入れ、`~/.claude/skills/tech-digest` からリポジトリの `skill/tech-digest` へリンクを張ります（Windows ではジャンクション）。コピーではないので、リポジトリを更新すれば次の実行から反映されます。
+
+動作を確かめるには次を実行します。
+
+```bash
+node ~/.claude/skills/tech-digest/run.mjs fetch
+```
+
+## 設定の直し方
+
+選ぶ基準とメールの見出しは `skill/tech-digest/interests.md`、情報源は `config/sources.yaml` にあります。
+
+1. 開発用の PC でファイルを直し、commit して push する
+2. 実行 PC で、反映したいときに自分で `git pull` する
+
+tech-digest は `git pull` を行いません。いつ反映するかは利用者が決めます。
+
+`sources.yaml` の各項目の意味はファイルの先頭のコメントにあります。情報源を一時的に止めるときは `enabled: false` を付けます。
+
+## 定期実行
+
+### 呼び出し方
+
+```bash
+claude -p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で自分宛てに送って" \
+  --allowedTools "Bash(node:*)" "Read" "Write" "mcp__claude_ai_Gmail__send_message"
+```
+
+`--allowedTools` で、スキルが使うコマンド（`node`）、ファイルの読み書き、Gmail の送信ツールを許可します。ヘッドレス実行では確認を求められないので、許可していない操作は失敗します。Gmail のツール名は実行 PC の Claude Code で `/mcp` を開いて確かめてください。
+
+### cron（macOS・Linux）
+
+毎朝 7 時に実行する例です。
+
+```cron
+0 7 * * * cd /path/to/tech-digest && claude -p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で自分宛てに送って" --allowedTools "Bash(node:*)" "Read" "Write" "mcp__claude_ai_Gmail__send_message" >> "$HOME/tech-digest-cron.log" 2>&1
+```
+
+### タスクスケジューラ（Windows）
+
+「基本タスクの作成」で毎日 7 時の実行を登録し、操作に次を指定します。
+
+- プログラム: `claude`
+- 引数: `-p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で自分宛てに送って" --allowedTools "Bash(node:*)" "Read" "Write" "mcp__claude_ai_Gmail__send_message"`
+- 開始: リポジトリのフォルダ
+
+## 環境変数
+
+- `QIITA_TOKEN`（任意）: Qiita API のアクセストークン。なくても動きますが、認証なしでは 1 時間に 60 回までに制限されます
+
+## 出力
+
+`out/<日付>/` に次のファイルができます。`out/` と `state/` は git の管理外です。
+
+| ファイル | 中身 |
+|---|---|
+| `candidates.json` / `candidates.txt` | 候補一覧。txt は Claude が読む 1 行 1 候補の形 |
+| `selection.json` | Claude が選んだ記事の id と見出し |
+| `subject.txt` | 件名（例: `技術記事ダイジェスト 2026-12-03（31件）`） |
+| `body.html` | HTML 本文 |
+| `body.txt` | テキスト本文 |
+
+`state/known.json` には取得した記事の URL、初めて見た日時、載せた日を記録します。同じ日に再実行すると、その日に載せた記事も候補に残るので、送信に失敗したときはそのままやり直せます。
+
+本文の末尾の欄は次の意味です。
+
+- 取得できなかった情報源: その日の取得でエラーになった情報源。何日も続くなら URL が変わった可能性があります
+- 更新が止まっている可能性のある情報源: 最新の記事が `stale_days`（既定 30 日）より古い情報源。第三者が作っているフィード（Anthropic News など）が止まったときに気づくための欄です
+
+## 未確認の点
+
+Gmail のツールで HTML 本文を送れるかは、まだ確かめていません。送れない場合は呼び出し方の「HTML 本文」を「テキスト本文（body.txt）」に変えてください。
+
+## 開発
+
+```bash
+npm install
+npm test            # node:test
+npm run typecheck   # tsc --noEmit
+```
+
+設計書と実装計画は `docs/superpowers/` にあります。
