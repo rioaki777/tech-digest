@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hatena="http://www.hatena.ne.jp/info/xmlns#">
+  <channel rdf:about="https://b.hatena.ne.jp/hotentry/it">
+    <title>はてなブックマーク - 人気エントリー - テクノロジー</title>
+  </channel>
+  <item rdf:about="https://example.jp/claude-code">
+    <title>Claude Code を使い倒す</title>
+    <link>https://example.jp/claude-code</link>
+    <dc:date>2026-12-02T12:00:00+09:00</dc:date>
+    <hatena:bookmarkcount>120</hatena:bookmarkcount>
+  </item>
+  <item rdf:about="https://example.jp/rails">
+    <title>Rails 8.1 まとめ</title>
+    <link>https://example.jp/rails</link>
+    <dc:date>2026-12-02T09:00:00+09:00</dc:date>
+    <hatena:bookmarkcount>45</hatena:bookmarkcount>
+  </item>
+</rdf:RDF>
