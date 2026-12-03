@@ -1,0 +1,22 @@
+{
+  "name": "tech-digest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "毎朝の技術記事ダイジェストを作る Claude Code スキル",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
