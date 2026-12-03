@@ -76,7 +76,8 @@ function footerLines(file: CandidatesFile): { heading: string; lines: string[] }
 }
 
 const STYLE = {
-  body: 'margin:0;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Meiryo",sans-serif;color:#222;line-height:1.6;',
+  // style 属性は二重引用符で囲むので、中では一重引用符を使う
+  body: "margin:0;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans',Meiryo,sans-serif;color:#222;line-height:1.6;",
   h1: 'font-size:18px;margin:0 0 16px;',
   h2: 'font-size:16px;margin:24px 0 8px;padding-bottom:4px;border-bottom:1px solid #ddd;',
   ul: 'margin:0;padding-left:20px;',

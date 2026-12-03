@@ -115,3 +115,11 @@ test('renderDigest は 0 件の日も本文を作る', () => {
   assert.ok(r.html.includes('本日の新着記事はありませんでした。'));
   assert.ok(r.text.includes('X: timeout'));
 });
+
+test('renderDigest の style 属性は二重引用符を含まず、属性が途中で切れない', () => {
+  const file = fileWith([cand('c1')]);
+  const { html } = renderDigest(file, okSections(validateSelection({ sections: [{ heading: 'A', ids: ['c1'] }] }, file)));
+  const tags = html.match(/<[a-z0-9]+ style="[^>]*>/g) ?? [];
+  assert.ok(tags.length > 0);
+  for (const tag of tags) assert.match(tag, /^<[a-z0-9]+ style="[^"]*"( href="[^"]*")?>$|^<a href="[^"]*" style="[^"]*">$/, tag);
+});
