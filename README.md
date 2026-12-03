@@ -55,26 +55,40 @@ tech-digest は `git pull` を行いません。いつ反映するかは利用�
 ### 呼び出し方
 
 ```bash
-claude -p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で自分宛てに送って" \
-  --allowedTools "Bash(node:*)" "Read" "Write" "mcp__claude_ai_Gmail__send_message"
+claude -p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で you@example.com 宛てに送って" \
+  --allowedTools \
+    'Skill(tech-digest)' \
+    'Bash(node "/home/you/.claude/skills/tech-digest/run.mjs" fetch)' \
+    'Bash(node "/home/you/.claude/skills/tech-digest/run.mjs" render)' \
+    'Read' \
+    'Edit(//home/you/tech-digest/out/**)' \
+    'mcp__claude_ai_Gmail__send_message'
 ```
 
-`--allowedTools` で、スキルが使うコマンド（`node`）、ファイルの読み書き、Gmail の送信ツールを許可します。ヘッドレス実行では確認を求められないので、許可していない操作は失敗します。Gmail のツール名は実行 PC の Claude Code で `/mcp` を開いて確かめてください。
+- 宛先のアドレスはプロンプトに書きます。「自分宛て」だけでは宛先を決められないことがあります。
+- `--allowedTools` では、スキルの起動、決まった 2 つのコマンド、`out/` への書き込み、Gmail の送信ツールだけを許可します。ヘッドレス実行では確認を求められないので、許可していない操作は失敗します。
+- `Bash(node:*)` のような広い許可は使わないでください。候補のタイトルは誰でも投稿できるサイトから来るため、タイトルに仕込まれた指示で任意のコマンドが動く余地を残さないためです。
+- パスは実行 PC に合わせて書き換えます。Windows では Claude が PowerShell のツールで `node` を実行することがあるので、同じ内容の `PowerShell(node "C:\Users\you\.claude\skills\tech-digest\run.mjs" fetch)` も加えます（render も同様）。
+- 許可の書き方は Claude Code のバージョンで変わることがあります。初回は手で実行し、許可されずに失敗した操作がないかを出力で確かめてください。
+- Gmail のツール名は実行 PC の Claude Code で `/mcp` を開いて確かめてください。
 
 ### cron（macOS・Linux）
 
-毎朝 7 時に実行する例です。
+cron は最小限の PATH（`/usr/bin:/bin`）で動くので、`claude` と `node`（22.18 以上）の場所を PATH に入れるか、絶対パスで書きます。nvm や fnm で Node.js を入れた場合は特に注意してください。毎朝 7 時に実行する例です。
 
 ```cron
-0 7 * * * cd /path/to/tech-digest && claude -p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で自分宛てに送って" --allowedTools "Bash(node:*)" "Read" "Write" "mcp__claude_ai_Gmail__send_message" >> "$HOME/tech-digest-cron.log" 2>&1
+PATH=/home/you/.local/bin:/home/you/.nvm/versions/node/v22.18.0/bin:/usr/local/bin:/usr/bin:/bin
+0 7 * * * cd /home/you/tech-digest && claude -p "（上の呼び出し方と同じ）" --allowedTools （上と同じ） >> "$HOME/tech-digest-cron.log" 2>&1
 ```
+
+失敗したときの手がかりは `~/tech-digest-cron.log` に残ります。
 
 ### タスクスケジューラ（Windows）
 
 「基本タスクの作成」で毎日 7 時の実行を登録し、操作に次を指定します。
 
-- プログラム: `claude`
-- 引数: `-p "tech-digest スキルを実行し、できた件名と HTML 本文を Gmail で自分宛てに送って" --allowedTools "Bash(node:*)" "Read" "Write" "mcp__claude_ai_Gmail__send_message"`
+- プログラム: `claude` の絶対パス（PowerShell で `(Get-Command claude).Source` を実行すると分かります）
+- 引数: 上の呼び出し方の `-p` 以降（パスは Windows の形に書き換える）
 - 開始: リポジトリのフォルダ
 
 ## 環境変数

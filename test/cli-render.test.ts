@@ -14,7 +14,7 @@ async function setup(): Promise<{ root: string; out: string }> {
   const out = join(root, 'out', '2026-12-03');
   await mkdir(out, { recursive: true });
   const file: CandidatesFile = {
-    date: '2026-12-03', generatedAt: NOW.toISOString(), failures: [], stale: [],
+    date: '2026-12-03', generatedAt: NOW.toISOString(), sourceCount: 1, failures: [], stale: [],
     candidates: [{ id: 'c1', title: 'T', url: 'https://example.com/a/', sourceId: 's', sourceName: 'S', category: 'official', publishedAt: null, popularity: null, alwaysInclude: false }],
   };
   await writeFile(join(out, 'candidates.json'), JSON.stringify(file));

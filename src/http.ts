@@ -37,7 +37,11 @@ export async function fetchSource(source: Source, opts: FetchSourceOptions = {})
   }
 
   try {
-    return { source, ok: true, items: parseSourceBody(source.type, body) };
+    const items = parseSourceBody(source.type, body);
+    // フィードが空なら、壊れた・形式が変わったとみなす（更新停止の検知では見つけられないため）。
+    // API は絞り込みの結果として空になりうるので失敗にしない。
+    if (source.type === 'feed' && items.length === 0) return { source, ok: false, error: 'empty feed' };
+    return { source, ok: true, items };
   } catch (e) {
     return { source, ok: false, error: `parse error: ${(e as Error).message}` };
   }

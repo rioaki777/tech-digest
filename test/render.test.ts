@@ -12,7 +12,7 @@ function cand(id: string, overrides: Partial<Candidate> = {}): Candidate {
 }
 
 function fileWith(candidates: Candidate[], extra: Partial<CandidatesFile> = {}): CandidatesFile {
-  return { date: '2026-12-03', generatedAt: '2026-12-03T00:00:00.000Z', candidates, failures: [], stale: [], ...extra };
+  return { date: '2026-12-03', generatedAt: '2026-12-03T00:00:00.000Z', sourceCount: 10, candidates, failures: [], stale: [], ...extra };
 }
 
 const okSections = (r: ReturnType<typeof validateSelection>): Section[] => {
@@ -122,4 +122,17 @@ test('renderDigest の style 属性は二重引用符を含まず、属性が途
   const tags = html.match(/<[a-z0-9]+ style="[^>]*>/g) ?? [];
   assert.ok(tags.length > 0);
   for (const tag of tags) assert.match(tag, /^<[a-z0-9]+ style="[^"]*"( href="[^"]*")?>$|^<a href="[^"]*" style="[^"]*">$/, tag);
+});
+
+test('renderDigest はすべての情報源の取得に失敗した日に、その旨を本文に書く', () => {
+  const failures = [
+    { sourceId: 'x', sourceName: 'X', error: 'network error: fetch failed' },
+    { sourceId: 'y', sourceName: 'Y', error: 'timeout' },
+  ];
+  const all = renderDigest(fileWith([], { sourceCount: 2, failures }), []);
+  assert.ok(all.text.includes('すべての情報源の取得に失敗しました'));
+  assert.ok(all.html.includes('すべての情報源の取得に失敗しました'));
+  assert.ok(!all.text.includes('本日の新着記事はありませんでした。'));
+  const some = renderDigest(fileWith([], { sourceCount: 3, failures }), []);
+  assert.ok(!some.text.includes('すべての情報源の取得に失敗しました'));
 });

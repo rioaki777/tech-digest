@@ -47,7 +47,7 @@ export async function runFetch(opts: RunFetchOptions): Promise<FetchSummary> {
   pruneKnown(store, opts.now);
   await writeKnown(paths.known, store);
 
-  const file: CandidatesFile = { date, generatedAt: opts.now.toISOString(), ...built };
+  const file: CandidatesFile = { date, generatedAt: opts.now.toISOString(), sourceCount: sources.length, ...built };
   await mkdir(paths.outDir, { recursive: true });
   await writeFile(paths.candidatesJson, JSON.stringify(file, null, 2) + '\n', 'utf8');
   await writeFile(paths.candidatesTxt, formatCandidatesText(file), 'utf8');

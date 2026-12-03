@@ -54,3 +54,13 @@ test('fetchSource は User-Agent を送り、qiitaToken があれば qiita_api �
   assert.equal(seen[0].get('authorization'), 'Bearer tok');
   assert.equal(seen[1].get('authorization'), null);
 });
+
+test('fetchSource は項目が 1 件もないフィードを empty feed として失敗にする', async () => {
+  const r = await fetchSource(makeSource(), { fetchImpl: respond('<rss><channel><title>x</title></channel></rss>') });
+  assert.deepEqual({ ok: r.ok, error: !r.ok && r.error }, { ok: false, error: 'empty feed' });
+});
+
+test('fetchSource は API の空の配列を失敗にしない', async () => {
+  const r = await fetchSource(makeSource({ type: 'qiita_api' }), { fetchImpl: respond('[]') });
+  assert.equal(r.ok, true);
+});

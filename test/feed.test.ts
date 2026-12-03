@@ -56,3 +56,8 @@ test('フィードでない文書は FeedParseError を投げる', () => {
   assert.throws(() => parseFeed('<!DOCTYPE html><html><body>Error</body></html>'), FeedParseError);
   assert.throws(() => parseFeed('not xml at all'), FeedParseError);
 });
+
+test('範囲外の数値文字参照があってもフィード全体を失敗にせず、そのまま残す', () => {
+  const xml = '<rss><channel><item><title><![CDATA[A &#99999999; B]]></title><link>https://a.example/</link></item></channel></rss>';
+  assert.equal(parseFeed(xml)[0].title, 'A &#99999999; B');
+});

@@ -15,6 +15,7 @@ test('formatCandidatesText は 1 候補 1 行で URL を含まない', () => {
   const file: CandidatesFile = {
     date: '2026-12-03',
     generatedAt: '2026-12-03T00:00:00.000Z',
+    sourceCount: 3,
     failures: [],
     stale: [],
     candidates: [

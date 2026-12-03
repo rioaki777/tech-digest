@@ -62,6 +62,8 @@ export interface StaleSource {
 export interface CandidatesFile {
   date: string;
   generatedAt: string;
+  /** 取得を試みた（有効な）情報源の数。 */
+  sourceCount: number;
   candidates: Candidate[];
   failures: SourceFailure[];
   stale: StaleSource[];

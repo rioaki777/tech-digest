@@ -63,6 +63,7 @@ function meta(c: Candidate): string {
 }
 
 const EMPTY_MESSAGE = '本日の新着記事はありませんでした。';
+const ALL_FAILED_MESSAGE = 'すべての情報源の取得に失敗しました。実行 PC のネットワークを確かめてください。';
 const FAILURES_HEADING = '取得できなかった情報源';
 const STALE_HEADING = '更新が止まっている可能性のある情報源';
 
@@ -103,8 +104,10 @@ export function renderDigest(file: CandidatesFile, sections: Section[]): { subje
   const text: string[] = [subject, ''];
 
   if (count === 0) {
-    html.push(`<p>${EMPTY_MESSAGE}</p>`);
-    text.push(EMPTY_MESSAGE, '');
+    const allFailed = file.sourceCount > 0 && file.failures.length >= file.sourceCount;
+    const message = allFailed ? ALL_FAILED_MESSAGE : EMPTY_MESSAGE;
+    html.push(`<p>${message}</p>`);
+    text.push(message, '');
   }
   for (const s of sections) {
     html.push(`<h2 style="${STYLE.h2}">${escapeHtml(s.heading)}</h2>`, `<ul style="${STYLE.ul}">`);

@@ -35,6 +35,7 @@ test('runFetch は candidates.json と candidates.txt と state/known.json を�
 
   const file = JSON.parse(await readFile(summary.candidatesJson, 'utf8')) as CandidatesFile;
   assert.equal(file.date, '2026-12-03');
+  assert.equal(file.sourceCount, 2);
   assert.equal(file.candidates[0].title, 'A & B');
   assert.deepEqual(file.failures, [{ sourceId: 'bad', sourceName: 'Bad', error: 'HTTP 500' }]);
 
