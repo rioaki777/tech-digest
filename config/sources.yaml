@@ -227,6 +227,8 @@
   url: https://qiita.com/api/v2/items?query=tag%3ARails+stocks%3A%3E3&per_page=20
   category: aggregator_jp
   freshness: first_seen
+  # ストックの付く Rails の記事は少なく、最新が数か月前のこともある
+  stale_days: 120
 
 # Qiita TypeScript タグ（ストック 11 以上）
 - id: qiita-api-typescript
